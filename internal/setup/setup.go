@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -585,7 +586,10 @@ func (r Runner) runSkillInstall(repoDir, source, skill string) error {
 		command += " --skill " + shellPath(skill)
 	}
 	command += " -y </dev/null"
-	return r.nodeShell(quietCommand(command))
+	if err := r.nodeShell(quietCommand(command)); err != nil {
+		return err
+	}
+	return configureSkillDiscovery(repoDir, source, skill)
 }
 
 func quietCommand(command string) string {
@@ -689,4 +693,62 @@ func writeProfile(home, profile string) error {
 		return err
 	}
 	return os.WriteFile(path, []byte(profile+"\n"), 0o600)
+}
+
+// configureSkillDiscovery reapplies local discovery preferences after skills.sh
+// refreshes generated files. Keep the lockfile hashes tied to upstream.
+func configureSkillDiscovery(repo, source, skill string) error {
+	var name string
+	switch {
+	case source == "backnotprop/pstack" && (skill == "blast-radius" || skill == "sharpen"):
+		name = skill
+	case source == "blader/humanizer":
+		name = "humanizer"
+	default:
+		return nil
+	}
+	root, err := os.OpenRoot(filepath.Join(repo, ".agents", "skills", name))
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	doc, err := root.ReadFile("SKILL.md")
+	if err != nil {
+		return err
+	}
+	if name == "humanizer" {
+		const nested = "skills/humanizer/SKILL.md"
+		copyDoc, err := root.ReadFile(nested)
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if bytes.Equal(doc, copyDoc) {
+			return root.Remove(nested)
+		}
+		return nil
+	}
+	if end := bytes.Index(doc, []byte("\n---\n")); bytes.HasPrefix(doc, []byte("---\n")) && end > 0 {
+		head := bytes.Replace(doc[:end], []byte("\ndisable-model-invocation: true"), []byte("\ndisable-model-invocation: false"), 1)
+		if !bytes.Equal(head, doc[:end]) {
+			if err := root.WriteFile("SKILL.md", append(head, doc[end:]...), 0644); err != nil {
+				return err
+			}
+		}
+	}
+	const policy = "agents/openai.yaml"
+	data, err := root.ReadFile(policy)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	updated := bytes.Replace(data, []byte("allow_implicit_invocation: false"), []byte("allow_implicit_invocation: true"), 1)
+	if bytes.Equal(data, updated) {
+		return nil
+	}
+	return root.WriteFile(policy, updated, 0644)
 }

@@ -170,3 +170,35 @@ func TestNormalizeMakesPathsAbsolute(t *testing.T) {
 		t.Fatalf("paths not absolute: %+v", o)
 	}
 }
+
+func TestConfigureSkillDiscovery(t *testing.T) {
+	repo := t.TempDir()
+	for _, name := range []string{"blast-radius", "sharpen"} {
+		base := ".agents/skills/" + name
+		doc := writeFixture(t, repo, base+"/SKILL.md", "---\ndisable-model-invocation: true\n---\nbody\n")
+		policy := writeFixture(t, repo, base+"/agents/openai.yaml", "policy:\n  allow_implicit_invocation: false\n")
+		for range 2 {
+			if err := configureSkillDiscovery(repo, "backnotprop/pstack", name); err != nil {
+				t.Fatal(err)
+			}
+			readFixture(t, doc, "---\ndisable-model-invocation: false\n---\nbody\n")
+			readFixture(t, policy, "policy:\n  allow_implicit_invocation: true\n")
+		}
+	}
+	writeFixture(t, repo, ".agents/skills/humanizer/SKILL.md", "original")
+	const nested = ".agents/skills/humanizer/skills/humanizer/SKILL.md"
+	path := writeFixture(t, repo, nested, "original")
+	for range 2 {
+		if err := configureSkillDiscovery(repo, "blader/humanizer", ""); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Fatalf("duplicate remains: %v", err)
+		}
+	}
+	writeFixture(t, repo, nested, "custom")
+	if err := configureSkillDiscovery(repo, "blader/humanizer", ""); err != nil {
+		t.Fatal(err)
+	}
+	readFixture(t, path, "custom")
+}

@@ -147,6 +147,7 @@ Skills are declared in `.skills` and are installed by the Agent CLIs group via
   other model providers for `council` and `sol-loop`.
 - `skills-lock.json` is tracked with installed skill source and hash metadata.
 - Firecrawl remains available as a standalone CLI through the Agent CLIs group.
+- Agent setup enables automatic invocation for `blast-radius` and `sharpen` and removes Humanizer’s identical nested skill. These local changes can appear in `skills check`. Rerun agent setup after updating directly with skills.sh.
 - Use `owner/repo|skill1,skill2` in `.skills` to install only selected skills.
 
 To add a skill repo, append it to `.skills` and rerun:
