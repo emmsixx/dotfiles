@@ -1,16 +1,29 @@
 # ── Agent Skills ──────────────────────────────────────────────────────────────
 # Add skill repos below, one per line (owner/repo format).
 # Use owner/repo|skill1,skill2 to install only selected skills from a bundle.
-# setup.sh syncs all entries; use `npx skills add <owner>/<repo>` to add one.
+# The Agent CLIs group installs these entries; use `npx skills add <owner>/<repo>` to add one.
 # See https://skills.sh/ to browse available skills.
 # ──────────────────────────────────────────────────────────────────────────────
 
-emmsixx/skills
-anthropics/skills|docx,pdf,pptx,xlsx,web-artifacts-builder,webapp-testing # selected common skills
-vercel-labs/skills          # find-skills
-vercel-labs/agent-skills    # vercel-react-best-practices, web-design-guidelines, vercel-react-native-skills
-vercel-labs/agent-browser   # agent-browser
-firecrawl/cli               # live Firecrawl CLI skills
-blader/humanizer            # humanizer
-pbakaus/impeccable         # impeccable
-t3dotgg/tstack             # PR workflows and multi-model reviews
+# Personal
+emmsixx/skills|file-uploads,lecture-notes
+
+# Engineering — Matt Pocock
+mattpocock/skills|grilling,diagnosing-bugs,codebase-design
+
+# Engineering discipline — Poteto
+backnotprop/pstack|blast-radius,sharpen
+
+# Shipping and review — Theo
+t3dotgg/tstack
+
+# Frontend and browser
+vercel-labs/agent-browser
+vercel-labs/agent-skills|vercel-react-best-practices,vercel-composition-patterns
+pbakaus/impeccable
+
+# Documents and testing
+anthropics/skills|docx,pdf,pptx,xlsx,webapp-testing
+
+# Writing
+blader/humanizer

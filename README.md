@@ -146,6 +146,7 @@ Skills are declared in `.skills` and are installed by the Agent CLIs group via
   reviews. It uses authenticated `gh`, Python 3 for PR monitoring, and access to
   other model providers for `council` and `sol-loop`.
 - `skills-lock.json` is tracked with installed skill source and hash metadata.
+- Firecrawl remains available as a standalone CLI through the Agent CLIs group.
 - Use `owner/repo|skill1,skill2` in `.skills` to install only selected skills.
 
 To add a skill repo, append it to `.skills` and rerun:
