@@ -75,7 +75,15 @@ func (o *Options) Normalize() error {
 		return err
 	}
 	if o.Profile == "" {
-		o.Profile = "desktop"
+		saved, err := os.ReadFile(profilePath(o.Home))
+		switch {
+		case errors.Is(err, os.ErrNotExist), err == nil && strings.TrimSpace(string(saved)) == "":
+			o.Profile = "desktop"
+		case err != nil:
+			return fmt.Errorf("read saved profile: %w", err)
+		default:
+			o.Profile = strings.TrimSpace(string(saved))
+		}
 	}
 	if o.Profile != "desktop" && o.Profile != "server" {
 		return fmt.Errorf("unknown profile %q", o.Profile)
@@ -330,10 +338,14 @@ func (r Runner) installAgents(o Options) error {
 }
 
 func (r Runner) installAgentCustomization(o Options) error {
-	if _, err := exec.LookPath("claude"); err == nil {
+	claude, err := exec.LookPath("claude")
+	if err != nil {
+		claude, err = exec.LookPath(filepath.Join(o.Home, ".local", "bin", "claude"))
+	}
+	if err == nil {
 		plugins := []string{"frontend-design@claude-plugins-official", "claude-code-setup@claude-plugins-official", "code-review@claude-plugins-official", "feature-dev@claude-plugins-official", "typescript-lsp@claude-plugins-official", "explanatory-output-style@claude-plugins-official", "claude-md-management@claude-plugins-official", "svelte"}
 		for _, plugin := range plugins {
-			if err := r.Run("claude", "plugin", "install", plugin); err != nil {
+			if err := r.Run(claude, "plugin", "install", plugin); err != nil {
 				ui.Warn("could not install Claude plugin " + plugin)
 			}
 		}
@@ -687,8 +699,16 @@ func validateRepo(repo string) error {
 	return nil
 }
 
+func profilePath(home string) string {
+	state := os.Getenv("XDG_STATE_HOME")
+	if !filepath.IsAbs(state) {
+		state = filepath.Join(home, ".local", "state")
+	}
+	return filepath.Join(state, "dotfiles", "profile")
+}
+
 func writeProfile(home, profile string) error {
-	path := filepath.Join(home, ".local", "state", "dotfiles", "profile")
+	path := profilePath(home)
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}

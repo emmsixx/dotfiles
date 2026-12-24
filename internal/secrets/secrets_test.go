@@ -98,7 +98,10 @@ func TestPromptPreservesUnrelatedShellExports(t *testing.T) {
 	if err := os.WriteFile(Path(home), []byte(custom+"export GH_WORK_USER='old' # comment\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := prompt(home, []Field{{Key: "GH_WORK_USER"}}, func(_ string, inputs []ui.Input) error {
+	if err := prompt(home, []Field{{Key: "GH_WORK_USER"}, {Key: "MULTILINE", Secret: true}}, func(_ string, inputs []ui.Input) error {
+		if *inputs[1].Value != "" || inputs[1].Description == "" {
+			t.Fatal("multiline value exposed to single-line editor")
+		}
 		if *inputs[0].Value != "old" {
 			t.Fatalf("inline comment parsed incorrectly: %q", *inputs[0].Value)
 		}
@@ -108,7 +111,7 @@ func TestPromptPreservesUnrelatedShellExports(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(Path(home))
-	if !strings.HasPrefix(string(data), custom) {
+	if string(data) != custom+"export GH_WORK_USER='new' # comment\n" {
 		t.Fatalf("unrelated content changed: %s", data)
 	}
 }
@@ -130,7 +133,31 @@ func TestEnsureRepairsPermissionsAndRejectsSymlinks(t *testing.T) {
 	if err := os.Symlink(path, Path(other)); err != nil {
 		t.Fatal(err)
 	}
+	if err := Update(other, map[string]string{"A": "new"}); err == nil {
+		t.Fatal("replaced symlink")
+	}
 	if _, err := Ensure(other, "unused"); err == nil {
 		t.Fatal("accepted symlink")
+	}
+}
+
+func TestUnchangedPromptRepairsPermissions(t *testing.T) {
+	home := t.TempDir()
+	const original = "export TOKEN='one\ntwo' # keep\n"
+	if err := os.WriteFile(Path(home), []byte(original), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(Path(home), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := prompt(home, []Field{{Key: "TOKEN", Secret: true}}, func(string, []ui.Input) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(Path(home))
+	if err != nil || info.Mode().Perm() != 0600 {
+		t.Fatal("permissions not repaired")
+	}
+	if data, err := os.ReadFile(Path(home)); err != nil || string(data) != original {
+		t.Fatal("unchanged secret rewritten incorrectly")
 	}
 }

@@ -202,3 +202,50 @@ func TestConfigureSkillDiscovery(t *testing.T) {
 	}
 	readFixture(t, path, "custom")
 }
+
+func TestSavedProfileAndOverride(t *testing.T) {
+	home := t.TempDir()
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	if err := writeProfile(home, ""); err != nil {
+		t.Fatal(err)
+	}
+	defaults := Options{Home: home}
+	if err := defaults.Normalize(); err != nil || defaults.Profile != "desktop" {
+		t.Fatalf("empty profile: %q, %v", defaults.Profile, err)
+	}
+	if err := writeProfile(home, "server"); err != nil {
+		t.Fatal(err)
+	}
+	readFixture(t, filepath.Join(state, "dotfiles", "profile"), "server\n")
+	for _, profile := range []string{"", "desktop"} {
+		o := Options{Home: home, Profile: profile}
+		if err := o.Normalize(); err != nil {
+			t.Fatal(err)
+		}
+		if (o.Profile == "server") != (profile == "") {
+			t.Fatalf("profile %q became %q", profile, o.Profile)
+		}
+	}
+}
+
+func TestPluginsFindNewClaudeOutsidePath(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("PATH", t.TempDir())
+	bin := filepath.Join(home, ".local", "bin", "claude")
+	writeFixture(t, home, ".local/bin/claude", "#!/bin/sh\n")
+	if err := os.Chmod(bin, 0700); err != nil {
+		t.Fatal(err)
+	}
+	installed := false
+	r := Runner{Run: func(name string, args ...string) error {
+		if name != bin || args[0] != "plugin" || args[1] != "install" {
+			t.Fatalf("unexpected invocation %s %v", name, args)
+		}
+		installed = true
+		return nil
+	}}
+	if err := r.installAgentCustomization(Options{Repo: t.TempDir(), Home: home}); err != nil || !installed {
+		t.Fatalf("plugin installation skipped: %v", err)
+	}
+}

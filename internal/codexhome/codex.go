@@ -3,11 +3,11 @@ package codexhome
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 )
 
 var privateEntries = map[string]bool{
@@ -54,16 +54,15 @@ func Discover(home string) ([]Account, error) {
 			continue
 		}
 		path := filepath.Join(home, name)
-		info, err := os.Lstat(path)
-		if err != nil || !info.IsDir() {
-			continue
-		}
-		if !hasPrivateAuth(path) {
+		if ValidateHome(path, true) != nil {
 			continue
 		}
 		accountName := "main"
 		if !main {
 			accountName = strings.TrimPrefix(name, ".codex-")
+			if accountName == "main" || !validName(accountName) {
+				continue
+			}
 		}
 		accounts = append(accounts, Account{Name: accountName, Home: path, Main: main})
 	}
@@ -158,8 +157,8 @@ func ValidateHome(home string, requireAuth bool) error {
 		if err != nil {
 			return err
 		}
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("%s must be a real private file, not a symlink or directory", path)
+		if !info.Mode().IsRegular() || info.Sys().(*syscall.Stat_t).Nlink != 1 {
+			return fmt.Errorf("%s must be a real private file, not a shared link or directory", path)
 		}
 	}
 	return nil
@@ -170,15 +169,6 @@ func EnsurePrivateAuth(account Account) error {
 		return err
 	}
 	return os.Chmod(filepath.Join(account.Home, "auth.json"), 0o600)
-}
-
-func hasPrivateAuth(home string) bool {
-	info, err := os.Lstat(filepath.Join(home, "auth.json"))
-	if err != nil || !info.Mode().IsRegular() {
-		return false
-	}
-	cache, err := os.Lstat(filepath.Join(home, "models_cache.json"))
-	return errors.Is(err, os.ErrNotExist) || (err == nil && cache.Mode()&fs.ModeSymlink == 0)
 }
 
 func validName(name string) bool {

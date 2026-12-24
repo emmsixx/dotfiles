@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"syscall"
 
 	"github.com/emmsixx/dotfiles/internal/ui"
 )
@@ -32,7 +33,7 @@ func Path(home string) string { return filepath.Join(home, ".secrets") }
 func Ensure(home, template string) (bool, error) {
 	path := Path(home)
 	if info, err := os.Lstat(path); err == nil {
-		if !info.Mode().IsRegular() {
+		if !privateFile(info) {
 			return false, fmt.Errorf("%s must be a regular private file", path)
 		}
 		return false, os.Chmod(path, 0o600)
@@ -49,8 +50,23 @@ func Ensure(home, template string) (bool, error) {
 	return true, nil
 }
 
+func privateFile(info os.FileInfo) bool {
+	return info.Mode().IsRegular() && info.Sys().(*syscall.Stat_t).Nlink == 1
+}
+
+func readPrivate(path string) ([]byte, error) {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !privateFile(info) {
+		return nil, fmt.Errorf("%s must be a regular private file", path)
+	}
+	return os.ReadFile(path)
+}
+
 func Read(home string) (map[string]string, error) {
-	contents, err := os.ReadFile(Path(home))
+	contents, err := readPrivate(Path(home))
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return map[string]string{}, nil
@@ -75,7 +91,7 @@ func prompt(home string, fields []Field, input func(string, []ui.Input) error) e
 	if err != nil {
 		return err
 	}
-	contents, err := os.ReadFile(Path(home))
+	contents, err := readPrivate(Path(home))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
@@ -94,8 +110,13 @@ func prompt(home string, fields []Field, input func(string, []ui.Input) error) e
 	for _, field := range fields {
 		value := values[field.Key]
 		valuePtr := new(string)
-		*valuePtr = value
-		inputs = append(inputs, ui.Input{Title: field.Key, Value: valuePtr, Secret: field.Secret})
+		description := ""
+		if strings.ContainsAny(value, "\r\n") {
+			description = "Multiline value saved. Leave blank to keep it or enter a replacement."
+		} else {
+			*valuePtr = value
+		}
+		inputs = append(inputs, ui.Input{Title: field.Key, Description: description, Value: valuePtr, Secret: field.Secret})
 		entries = append(entries, struct {
 			key   string
 			value *string
@@ -106,6 +127,10 @@ func prompt(home string, fields []Field, input func(string, []ui.Input) error) e
 	}
 	updates := map[string]string{}
 	for _, entry := range entries {
+		old, exists := values[entry.key]
+		if exists && (*entry.value == old || (*entry.value == "" && strings.ContainsAny(old, "\r\n"))) {
+			continue
+		}
 		updates[entry.key] = *entry.value
 	}
 	return Update(home, updates)
@@ -118,7 +143,7 @@ func Update(home string, updates map[string]string) error {
 		}
 	}
 	path := Path(home)
-	contents, err := os.ReadFile(path)
+	contents, err := readPrivate(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
@@ -126,7 +151,7 @@ func Update(home string, updates map[string]string) error {
 	seen := map[string]bool{}
 	for _, record := range exportRecords(string(contents)) {
 		if value, ok := updates[record.key]; ok {
-			output.WriteString("export " + record.key + "=" + shellQuote(value) + "\n")
+			output.WriteString("export " + record.key + "=" + shellQuote(value) + record.suffix + "\n")
 			seen[record.key] = true
 		} else {
 			output.WriteString(record.raw)
@@ -174,8 +199,8 @@ func shellQuote(value string) string {
 }
 
 type exportRecord struct {
-	raw, key, value string
-	literal         bool
+	raw, key, value, suffix string
+	literal                 bool
 }
 
 func exportRecords(contents string) []exportRecord {
@@ -189,20 +214,20 @@ func exportRecords(contents string) []exportRecord {
 			continue
 		}
 		encoded := match[2]
-		value, literal, incomplete := parseLiteral(encoded)
+		value, suffix, literal, incomplete := parseLiteral(encoded)
 		for incomplete && i+1 < len(lines) {
 			i++
 			raw += lines[i]
 			encoded += "\n" + strings.TrimSuffix(lines[i], "\n")
-			value, literal, incomplete = parseLiteral(encoded)
+			value, suffix, literal, incomplete = parseLiteral(encoded)
 		}
-		records = append(records, exportRecord{raw: raw, key: match[1], value: value, literal: literal && !incomplete})
+		records = append(records, exportRecord{raw: raw, key: match[1], suffix: suffix, value: value, literal: literal && !incomplete})
 	}
 	return records
 }
 
 // Parse only literal shell words. Never evaluate expansions or commands.
-func parseLiteral(encoded string) (string, bool, bool) {
+func parseLiteral(encoded string) (string, string, bool, bool) {
 	var out strings.Builder
 	var quote byte
 	for i := 0; i < len(encoded); i++ {
@@ -217,7 +242,7 @@ func parseLiteral(encoded string) (string, bool, bool) {
 		}
 		if c == '\\' {
 			if i+1 == len(encoded) {
-				return "", false, true
+				return "", "", false, true
 			}
 			next := encoded[i+1]
 			if quote == '"' && !strings.ContainsRune("$`\"\\\n", rune(next)) {
@@ -231,7 +256,7 @@ func parseLiteral(encoded string) (string, bool, bool) {
 			continue
 		}
 		if c == '$' || c == '`' {
-			return "", false, false
+			return "", "", false, false
 		}
 		if quote == '"' {
 			if c == '"' {
@@ -247,14 +272,17 @@ func parseLiteral(encoded string) (string, bool, bool) {
 		}
 		if c == ' ' || c == '\t' || c == '\r' {
 			rest := strings.TrimSpace(encoded[i:])
-			return out.String(), rest == "" || strings.HasPrefix(rest, "#"), false
+			if rest == "" || strings.HasPrefix(rest, "#") {
+				return out.String(), encoded[i:], true, false
+			}
+			return "", "", false, false
 		}
 		if strings.ContainsRune(";|&<>()", rune(c)) {
-			return "", false, false
+			return "", "", false, false
 		}
 		out.WriteByte(c)
 	}
-	return out.String(), quote == 0, quote != 0
+	return out.String(), "", quote == 0, quote != 0
 }
 
 func mask(value string) string {

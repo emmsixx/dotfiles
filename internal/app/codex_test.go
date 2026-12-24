@@ -67,7 +67,7 @@ done
 }
 
 func TestCodexRefusesSharedCredentialsBeforeLaunching(t *testing.T) {
-	for _, bad := range []string{"auth.json", "models_cache.json", "home"} {
+	for _, bad := range []string{"auth.json", "models_cache.json", "home", "hardlink"} {
 		t.Run(bad, func(t *testing.T) {
 			home := prepareCodexCommandTest(t)
 			main := filepath.Join(home, ".codex")
@@ -80,12 +80,17 @@ func TestCodexRefusesSharedCredentialsBeforeLaunching(t *testing.T) {
 				if err := os.Mkdir(work, 0o700); err != nil {
 					t.Fatal(err)
 				}
+				link := os.Symlink
+				if bad == "hardlink" {
+					link = os.Link
+					bad = "auth.json"
+				}
 				if bad != "auth.json" {
 					if err := os.WriteFile(filepath.Join(work, "auth.json"), []byte("{}"), 0o600); err != nil {
 						t.Fatal(err)
 					}
 				}
-				if err := os.Symlink(filepath.Join(main, "auth.json"), filepath.Join(work, bad)); err != nil {
+				if err := link(filepath.Join(main, "auth.json"), filepath.Join(work, bad)); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -105,5 +110,24 @@ func TestCodexRefusesSharedCredentialsBeforeLaunching(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestLoginRequiresHome(t *testing.T) {
+	home := prepareCodexCommandTest(t)
+	t.Chdir(t.TempDir())
+	t.Setenv("HOME", "")
+	var output bytes.Buffer
+	if err := New("test", &output, &output).Run([]string{"auth", "codex", "login", "main"}); err == nil {
+		t.Fatal("missing HOME accepted")
+	}
+	if _, err := os.Lstat(".codex"); !os.IsNotExist(err) {
+		t.Fatal("created local credentials directory")
+	}
+
+	t.Chdir(home)
+	t.Setenv("HOME", ".")
+	if err := New("test", &output, &output).RunCodex("main", nil); err == nil {
+		t.Fatal("launcher accepted relative HOME")
 	}
 }

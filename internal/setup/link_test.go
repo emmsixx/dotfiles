@@ -116,7 +116,7 @@ func TestLinkUnfoldsDirectoriesWithoutMovingSourceOrLosingRuntime(t *testing.T) 
 }
 
 func TestLinkExcludesUntrackedAndPrivateFiles(t *testing.T) {
-	repo := trackedRepo(t, map[string]string{".zshrc": "managed", ".config/gh/hosts.yml": "tracked private", ".pi/agent/extensions/node_modules/a/index.js": "dependency"})
+	repo := trackedRepo(t, map[string]string{"yeet.gif": "demo", "yeet.tape": "demo", "cherry-noir.t3-theme.json": "theme", ".zshrc": "managed", ".config/gh/hosts.yml": "tracked private", ".pi/agent/extensions/node_modules/a/index.js": "dependency"})
 	for _, path := range []string{".config/gh/hosts.yml", ".pi/agent/auth.json", ".secrets", ".pi/agent/extensions/summaries/config.private.json", ".config/new-runtime/state"} {
 		writeFixture(t, repo, path, "stale")
 	}
@@ -126,7 +126,7 @@ func TestLinkExcludesUntrackedAndPrivateFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	readFixture(t, filepath.Join(home, ".config/gh/hosts.yml"), "active")
-	for _, path := range []string{".secrets", ".pi/agent/auth.json", ".pi/agent/extensions/node_modules/a/index.js", ".config/new-runtime/state"} {
+	for _, path := range []string{"yeet.gif", "yeet.tape", "cherry-noir.t3-theme.json", ".secrets", ".pi/agent/auth.json", ".pi/agent/extensions/node_modules/a/index.js", ".config/new-runtime/state"} {
 		if _, err := os.Lstat(filepath.Join(home, path)); !errors.Is(err, os.ErrNotExist) {
 			t.Fatalf("private/untracked path linked: %s", path)
 		}

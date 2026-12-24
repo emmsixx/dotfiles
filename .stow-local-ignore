@@ -1,4 +1,6 @@
 # Repository-only files (nested agent instructions remain managed).
+^/yeet\.(?:gif|tape)$
+^/cherry-noir\.t3-theme\.json$
 ^/README\.md$
 ^/AGENTS\.md$
 ^/LICENSE.*$
