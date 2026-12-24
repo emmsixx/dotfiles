@@ -227,3 +227,16 @@ func TestLinkGeneratedSkillsWithRelativeRepoAndExistingTargets(t *testing.T) {
 	readFixture(t, filepath.Join(home, ".pi/agent/skills/generated/SKILL.md"), "skill")
 	readFixture(t, filepath.Join(home, ".claude/skills/custom/SKILL.md"), "custom")
 }
+
+func TestLinkSharedSkills(t *testing.T) {
+	repo, home := trackedRepo(t, map[string]string{".zshrc": "managed"}), t.TempDir()
+	writeFixture(t, repo, ".agents/skills/full-send/SKILL.md", "skill")
+	for range 2 {
+		if err := Link(repo, home, realStow(t)); err != nil {
+			t.Fatal(err)
+		}
+		for _, agent := range []string{".agents", ".claude"} {
+			readFixture(t, filepath.Join(home, agent, "skills/full-send/SKILL.md"), "skill")
+		}
+	}
+}

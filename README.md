@@ -139,15 +139,19 @@ Skills are declared in `.skills` and are installed by the Agent CLIs group via
 [skills.sh](https://skills.sh/).
 
 - Skill contents are installed locally into `.agents/skills` and are not committed.
-- Generated skill links are ignored and linked into `~/.claude/skills` and
-  `~/.pi/agent/skills` by setup.
+- The Config group links shared skills into `~/.agents/skills` for Codex and
+  `~/.claude/skills` for Claude Code. It also links generated Pi skills into
+  `~/.pi/agent/skills`.
+- [tstack](https://github.com/t3dotgg/tstack) provides PR workflows and multi-model
+  reviews. It uses authenticated `gh`, Python 3 for PR monitoring, and access to
+  other model providers for `council` and `sol-loop`.
 - `skills-lock.json` is tracked with installed skill source and hash metadata.
 - Use `owner/repo|skill1,skill2` in `.skills` to install only selected skills.
 
 To add a skill repo, append it to `.skills` and rerun:
 
 ```sh
-dotfiles setup --components agents
+dotfiles setup --components agents,config
 ```
 
 ## Node.js

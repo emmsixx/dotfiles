@@ -7,6 +7,27 @@
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "a674b7d81066e3cc471a7512ddb4ae724418cbfefa75cbb050b0dc430e4d57a0"
     },
+    "babysit-pr": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "f2a2accd61adca30cbd828ba7690817d59ac84c02cb7a19b83729e2480a1179f",
+      "skillPath": "skills/babysit-pr/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
+    "catch-up": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "d5e7b97f1280345739aa97b840cdbbaa0c49386b3b1ad0e0975f584bbcdb68c2",
+      "skillPath": "skills/catch-up/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
+    "council": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "3b6285136d0d36c0225eaa78006461a73369ba8e7cfb26d6d3c491c49a89e407",
+      "skillPath": "skills/council/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
     "deploy-to-vercel": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
@@ -18,6 +39,13 @@
       "sourceType": "github",
       "skillPath": "skills/docx/SKILL.md",
       "computedHash": "59c70107f8eae818bdfca7da685a6e4111aa519638b667775b794cb74987ec47"
+    },
+    "file-pr": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "f5a81bf91ea05a08ca28f43a4c2814a4384610bdcb546f6babcc1ee850ce9b9d",
+      "skillPath": "skills/file-pr/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
     },
     "file-uploads": {
       "source": "emmsixx/skills",
@@ -103,6 +131,20 @@
       "skillPath": "skills/firecrawl-search/SKILL.md",
       "computedHash": "cd13571285ba1f2f1a08f0d3786dac4430f50ace76985817b7c7ddbf276ebaa9"
     },
+    "full-send": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "2ac352684c06c240232a4102b11c8a7a8789e155e08fb1817d688ed99c012d56",
+      "skillPath": "skills/full-send/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
+    "full-stop": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "b59c8daf23b4f18e1f07fbfa2f8e45b95d9fd26b4b5d6bfd4741de30b0acacd5",
+      "skillPath": "skills/full-stop/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
     "humanizer": {
       "source": "blader/humanizer",
       "sourceType": "github",
@@ -115,11 +157,25 @@
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "computedHash": "fc9106b2b240a4abdbe9abf1e5d026ab06c3315f3b79b7e029383e17abb341b2"
     },
+    "leaving-pr-comments": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "9f449a959f0ec725163fe81aba820eb31ef7fd1959e6bbdfe3a176719367b0f5",
+      "skillPath": "skills/leaving-pr-comments/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
     "lecture-notes": {
       "source": "emmsixx/skills",
       "sourceType": "github",
       "skillPath": "lecture-notes/SKILL.md",
       "computedHash": "7d1657c0fa8dc0d78b3000972e4ea3d23f1c27ff322a9ad56b6f7149b7d821f0"
+    },
+    "modernize": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "0dfcef28bf1f2455748351c498ca3b67fc75e9cdf59524430c909c3965fdcd33",
+      "skillPath": "skills/modernize/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
     },
     "pdf": {
       "source": "anthropics/skills",
@@ -132,6 +188,20 @@
       "sourceType": "github",
       "skillPath": "skills/pptx/SKILL.md",
       "computedHash": "82eaf5daede5a1779aa17ccf06597cb209a0c2bd41d3a2f18bd45e0301a387fb"
+    },
+    "sol-loop": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "51532ad0cfc97e7cece0cf616e6322d855789ad1b90448b0f74372f82f1ed415",
+      "skillPath": "skills/sol-loop/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
+    "takeover": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "computedHash": "3cd3b50b50005459839f9c77614a3e707121f3aad20b7b23c203813b6cf7b4fc",
+      "skillPath": "skills/takeover/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
     },
     "vercel-cli-with-tokens": {
       "source": "vercel-labs/agent-skills",
