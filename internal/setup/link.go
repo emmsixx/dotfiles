@@ -396,7 +396,7 @@ func skipStowPath(relative string) bool {
 		return true
 	}
 	switch relative {
-	case "README.md", "AGENTS.md", "LICENSE", "setup.sh", "setup-server.sh", ".secrets.example", ".gitmodules", ".skills", ".node-version", "skills-lock.json", ".stow-local-ignore", "go.mod", "go.sum", ".goreleaser.yaml", "dotfiles":
+	case "yeet.gif", "yeet.tape", "cherry-noir.t3-theme.json", "README.md", "AGENTS.md", "LICENSE", "setup.sh", "setup-server.sh", ".secrets.example", ".gitmodules", ".skills", ".node-version", "skills-lock.json", ".stow-local-ignore", "go.mod", "go.sum", ".goreleaser.yaml", "dotfiles":
 		return true
 	}
 	return false

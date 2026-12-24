@@ -50,6 +50,15 @@ func TestDiscoverRequiresRealAuthFile(t *testing.T) {
 	if err := os.Symlink(filepath.Join(main, "auth.json"), filepath.Join(bad, "auth.json")); err != nil {
 		t.Fatal(err)
 	}
+	for _, dir := range []string{".codex-main", ".codex-Work", ".codex-"} {
+		path := filepath.Join(home, dir)
+		if err := os.Mkdir(path, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(path, "auth.json"), []byte("{}"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	accounts, err := Discover(home)
 	if err != nil {
 		t.Fatal(err)

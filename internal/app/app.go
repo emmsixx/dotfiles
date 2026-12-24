@@ -30,6 +30,13 @@ func New(version string, out, errOut io.Writer) *App {
 	return &App{Version: version, Out: out, Err: errOut, Home: home}
 }
 
+func (a *App) validateHome() error {
+	if !filepath.IsAbs(a.Home) {
+		return errors.New("HOME must be set to an absolute path")
+	}
+	return nil
+}
+
 func (a *App) Run(args []string) error {
 	if len(args) == 0 {
 		args = []string{"setup"}
@@ -43,6 +50,11 @@ func (a *App) Run(args []string) error {
 		return nil
 	case "completion":
 		return a.runCompletion(args[1:])
+	}
+	if err := a.validateHome(); err != nil {
+		return err
+	}
+	switch args[0] {
 	case "setup":
 		return a.runSetup(args[1:])
 	case "secrets":
@@ -414,6 +426,9 @@ func (a *App) runCodexCommand(args []string) error {
 }
 
 func (a *App) RunCodex(name string, args []string) error {
+	if err := a.validateHome(); err != nil {
+		return err
+	}
 	return a.runCodex(name, args, false)
 }
 
