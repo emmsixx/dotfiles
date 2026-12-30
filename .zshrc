@@ -290,3 +290,6 @@ fi
 # Disabled to avoid Vite+ overriding your global node/npm versions.
 # Use manually when needed:
 #   . "$HOME/.vite-plus/env"
+
+# opencode
+[ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"

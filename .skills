@@ -12,18 +12,13 @@ emmsixx/skills|file-uploads,lecture-notes
 mattpocock/skills|grilling,diagnosing-bugs,codebase-design
 
 # Engineering discipline — Poteto
-backnotprop/pstack|blast-radius,sharpen
+cursor/plugins|blast-radius,sharpen
 
 # Shipping and review — Theo
 t3dotgg/tstack
 
-# Frontend and browser
-vercel-labs/agent-browser
-vercel-labs/agent-skills|vercel-react-best-practices,vercel-composition-patterns
+# Design
 pbakaus/impeccable
-
-# Documents and testing
-anthropics/skills|docx,pdf,pptx,xlsx,webapp-testing
 
 # Writing
 blader/humanizer

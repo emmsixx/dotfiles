@@ -1,12 +1,5 @@
 {
   "skills": {
-    "agent-browser": {
-      "commit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
-      "computedHash": "36cf8ad2cbff53497cd8d3033903cd1f4221f89d26c1c975a7fef01a2e630172",
-      "skillPath": "skills/agent-browser/SKILL.md",
-      "source": "vercel-labs/agent-browser",
-      "sourceType": "github"
-    },
     "babysit-pr": {
       "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "computedHash": "f2a2accd61adca30cbd828ba7690817d59ac84c02cb7a19b83729e2480a1179f",
@@ -15,10 +8,10 @@
       "sourceType": "github"
     },
     "blast-radius": {
-      "commit": "240423f155871c2748a59cab0d15aa5b2914fbda",
-      "computedHash": "0757c44120a174426d00dc1d5f30dcc0c69b13e39fa406038b427aad090a915e",
-      "skillPath": "skills/blast-radius/SKILL.md",
-      "source": "backnotprop/pstack",
+      "commit": "af458a9b16b38f5777f6961c27cd628910380dfa",
+      "computedHash": "f9ec7353939c4449f2edb1cd195049f477b9ba6c0a869de75c7b440e27295f01",
+      "skillPath": "harness/pstack/claude-code/skills/blast-radius/SKILL.md",
+      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "catch-up": {
@@ -47,13 +40,6 @@
       "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
       "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
-    "docx": {
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "computedHash": "20881307726dc87b9a1b0b2f9770ae869c2753081faedb5f89249d89a94e30a2",
-      "skillPath": "skills/docx/SKILL.md",
-      "source": "anthropics/skills",
       "sourceType": "github"
     },
     "file-pr": {
@@ -126,25 +112,11 @@
       "source": "t3dotgg/tstack",
       "sourceType": "github"
     },
-    "pdf": {
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "computedHash": "c9c58ce1e1c334d4beb50dfe97aee27aee1d074aed17b3aa1df03b8982028200",
-      "skillPath": "skills/pdf/SKILL.md",
-      "source": "anthropics/skills",
-      "sourceType": "github"
-    },
-    "pptx": {
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "computedHash": "e3c37c284de3a271a7e135d0cea5ead7cfaf002b83719d72e958963ccc5dd52f",
-      "skillPath": "skills/pptx/SKILL.md",
-      "source": "anthropics/skills",
-      "sourceType": "github"
-    },
     "sharpen": {
-      "commit": "240423f155871c2748a59cab0d15aa5b2914fbda",
-      "computedHash": "242229b951432870ae909a52dabefd5114573f33ff6dd027b3aae632a8594969",
-      "skillPath": "skills/sharpen/SKILL.md",
-      "source": "backnotprop/pstack",
+      "commit": "af458a9b16b38f5777f6961c27cd628910380dfa",
+      "computedHash": "27a8957e6dbd9c1f50228592b1aa1ef5598aef14d4c2047213a740ecdbfc217f",
+      "skillPath": "harness/pstack/claude-code/skills/sharpen/SKILL.md",
+      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "sol-loop": {
@@ -159,34 +131,6 @@
       "computedHash": "3cd3b50b50005459839f9c77614a3e707121f3aad20b7b23c203813b6cf7b4fc",
       "skillPath": "skills/takeover/SKILL.md",
       "source": "t3dotgg/tstack",
-      "sourceType": "github"
-    },
-    "vercel-composition-patterns": {
-      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
-      "skillPath": "skills/composition-patterns/SKILL.md",
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github"
-    },
-    "vercel-react-best-practices": {
-      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
-      "skillPath": "skills/react-best-practices/SKILL.md",
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github"
-    },
-    "webapp-testing": {
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
-      "skillPath": "skills/webapp-testing/SKILL.md",
-      "source": "anthropics/skills",
-      "sourceType": "github"
-    },
-    "xlsx": {
-      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
-      "computedHash": "5100b54957a73ce2cb55933b224a483793f5f71555a181f287f43f94a9c1e149",
-      "skillPath": "skills/xlsx/SKILL.md",
-      "source": "anthropics/skills",
       "sourceType": "github"
     }
   },

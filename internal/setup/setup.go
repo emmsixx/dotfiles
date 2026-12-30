@@ -720,7 +720,7 @@ func writeProfile(home, profile string) error {
 func configureSkillDiscovery(repo, source, skill string) error {
 	var name string
 	switch {
-	case source == "backnotprop/pstack" && (skill == "blast-radius" || skill == "sharpen"):
+	case source == "cursor/plugins" && (skill == "blast-radius" || skill == "sharpen"):
 		name = skill
 	case source == "blader/humanizer":
 		name = "humanizer"
